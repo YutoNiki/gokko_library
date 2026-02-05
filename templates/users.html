@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ja">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ユーザ管理</title>
+    <link rel="stylesheet" href="/static/style.css" />
+</head>
+
+<body>
+    <div class="container container--narrow">
+        <div class="top">
+            <div>
+                <h1>ユーザ管理</h1>
+                <div class="sub">ユーザ登録・削除（削除するとそのユーザの貸出履歴も削除）</div>
+            </div>
+            <div class="right">
+                <a class="btn" href="/">← 戻る</a>
+            </div>
+        </div>
+
+        {% if msg %}
+        <div class="msg">{{ msg }}</div>
+        {% endif %}
+
+        <div class="panel">
+            <div class="hd">
+                <div class="hd-title">ユーザ登録</div>
+            </div>
+            <div class="bd">
+                <form method="post" action="/users/create" autocomplete="off">
+                    <div class="row">
+                        <div class="col col--wide">
+                            <label>ユーザID（英数字と _-、1〜32文字）</label>
+                            <input class="input" name="user_id" placeholder="例: yuto" required />
+                        </div>
+                        <div class="col col--wide">
+                            <label>名前（任意）</label>
+                            <input class="input" name="name" placeholder="例: 仁木優斗" />
+                        </div>
+                        <button class="btn primary" type="submit">登録</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="panel mt-md">
+            <div class="hd">
+                <div class="hd-title">登録済みユーザ</div>
+                <input class="input" id="q" placeholder="検索（ID/名前）…" style="max-width:320px;">
+            </div>
+            <div class="bd" style="padding:0;">
+                <table id="userTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>名前</th>
+                            <th>作成日時</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in users %}
+                        <tr class="urow">
+                            <td>{{ u["id"] }}</td>
+                            <td>{{ u["name"] or "" }}</td>
+                            <td>{{ u["created_at"] }}</td>
+                            <td>
+                                <form method="post" action="/users/delete" style="display:inline;"
+                                    onsubmit="return confirm('ユーザ {{ u['id'] }} を削除します。貸出履歴も削除されます。よろしいですか？');">
+                                    <input type="hidden" name="user_id" value="{{ u['id'] }}">
+                                    <button class="btn danger" type="submit">削除</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <div style="padding:10px 12px; color:var(--muted); font-size:12px;" id="count"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/users.js"></script>
+</body>
+
+</html>

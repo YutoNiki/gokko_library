@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ja">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>貸出管理</title>
+    <link rel="stylesheet" href="/static/style.css" />
+</head>
+
+<body>
+    <div class="container">
+        <div class="topbar">
+            <div>
+                <h1>貸出管理</h1>
+            </div>
+            <div class="right">
+                <a class="btn" href="/users">ユーザ管理</a>
+                <form method="post" action="/admin/reset_loans" onsubmit="return confirm('貸出履歴を全てリセットします。よろしいですか？');">
+                    <button class="btn danger" type="submit">履歴リセット</button>
+                </form>
+            </div>
+        </div>
+
+        {% if msg %}
+        <div class="msg">{{ msg }}</div>
+        {% endif %}
+
+        <div class="grid">
+            <!-- left: scan -->
+            <div class="panel">
+                <div class="hd">
+                    <div class="hd-title">スキャン</div>
+                </div>
+                <div class="bd">
+                    <form method="post" action="/scan" id="scanForm" autocomplete="off">
+                        <div class="row">
+                            <div class="col">
+                                <label>ユーザ</label>
+                                <select name="user_id" id="user_id" required>
+                                    <option value="">-- 選択 --</option>
+                                    {% for u in users %}
+                                    <option value="{{ u['id'] }}">{{ u['id'] }}{% if u['name'] %} ({{ u['name'] }}){%
+                                        endif %}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="col">
+                                <label>ISBNコード</label>
+                                <input class="input" id="isbn" name="isbn_raw" placeholder="978..." required
+                                    autofocus />
+                            </div>
+                        </div>
+
+                        <div class="row mt-sm">
+                            <button class="btn primary" type="submit">貸出/返却</button>
+                            <button class="btn" type="button" id="clearIsbn">クリア</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- right: history -->
+            <div class="panel">
+                <div class="hd">
+                    <div class="hd-title">履歴</div>
+                    <input class="input" id="q" placeholder="検索（タイトル/著者/ISBN/ユーザ）" style="max-width:320px;">
+                </div>
+                <div class="bd" style="padding:0;">
+                    <table id="historyTable">
+                        <thead>
+                            <tr>
+                                <th style="width:48%;">本</th>
+                                <th style="width:14%;">ユーザ</th>
+                                <th style="width:19%;">借りた</th>
+                                <th style="width:19%;">返した</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in rows %}
+                            <tr class="rowItem">
+                                <td>
+                                    <div class="book">
+                                        <div class="cover">
+                                            {% if r["thumbnail_url"] %}
+                                            <img src="{{ r['thumbnail_url'] }}" alt="cover" />
+                                            {% else %}
+                                            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='62'%3E%3Crect width='100%25' height='100%25' fill='%23f1f5f9'/%3E%3Cpath d='M10 18h26v3H10zm0 9h26v3H10zm0 9h16v3H10z' fill='%2394a3b8'/%3E%3C/svg%3E"
+                                                alt="no cover" />
+                                            {% endif %}
+                                        </div>
+                                        <div>
+                                            <div class="title">{{ r["title"] or "（タイトル不明）" }}</div>
+                                            <div class="meta">{{ r["author"] or "" }}</div>
+                                            <div class="meta">ISBN: {{ r["isbn"] }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>{{ r["user_id"] }}</td>
+                                <td>{{ r["borrowed_at"] }}</td>
+                                <td>
+                                    {% if r["returned_at"] %}
+                                    {{ r["returned_at"] }}
+                                    {% else %}
+                                    <span class="badge">貸出中</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    <div style="padding:10px 12px; color:var(--muted); font-size:12px;">
+                        <span id="count"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/index.js"></script>
+</body>
+
+</html>
